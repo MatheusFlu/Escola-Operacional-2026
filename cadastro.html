@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Escola Gerencial - 2026</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+  background-color: #f4f6f8;
+
+  background-image: url("logo.png"), url("logo.png");
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, right center;
+  background-size: 250px, 250px;
+}
+
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  width: 420px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.logo-topo {
+  display: block;
+  margin: 0 auto 10px;
+  width: 140px;
+}
+
+/* ✅ INPUTS MAIS LEVES (como antes) */
+input[type="text"], select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 10px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* 🔥 NÃO DEIXAR CHECKBOX HERDAR ESTILO */
+input[type="checkbox"] {
+  width: auto;
+  height: auto;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 15px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+h3 {
+  margin-top: 15px;
+}
+
+/* alinhamento checkbox */
+label {
+  display: block;
+  margin-top: 8px;
+}
+
+label input {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* aviso lateral */
+.aviso {
+  position: fixed;
+  right: 70px;
+  top: 120px;
+  width: 230px;
+  background: #fff3cd;
+  color: #856404;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 13px;
+  border-left: 5px solid #ffc107;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+
+<body>
+
+<div class="aviso">
+  ⚠️ O cadastro poderá ser feito apenas uma vez por CPF
+</div>
+
+<div class="container">
+
+<img src="imagem.png" class="logo-topo">
+
+<h1>Escola Gerencial - 2026</h1>
+
+<input type="text" id="nome" placeholder="Nome completo">
+<input type="text" id="cpf" placeholder="CPF">
+<input type="text" id="marca" placeholder="Marca do restaurante">
+<input type="text" id="restaurante" placeholder="Nome do restaurante">
+
+<select id="tipo">
+  <option value="">Selecione</option>
+  <option value="Iniciante">Iniciante</option>
+  <option value="Avançado">Avançado</option>
+</select>
+
+<div id="modulos"></div>
+
+<button onclick="enviar()">Enviar</button>
+
+</div>
+
+<script>
+
+const dados = {
+  "Iniciante": {
+    "Módulo 1": [
+      "São Paulo - 19/05 e 20/05",
+      "Rio de Janeiro - 14/05 e 15/05"
+    ],
+    "Módulo 2": [
+      "São Paulo - 09/06 e 10/06",
+      "São Paulo - 07/05 e 08/05",
+      "São Paulo - 05/05 e 06/05",
+      "Rio de Janeiro - 05/05 e 06/05",
+      "Rio de Janeiro - 07/05 e 08/05"
+    ],
+    "Módulo 3": [
+      "São Paulo - 14/07 e 15/07",
+      "São Paulo - 16/07 e 17/07",
+      "São Paulo - 30/07 e 31/07",
+      "Rio de Janeiro - 14/07 e 15/07"
+    ]
+  },
+  "Avançado": {
+    "Módulo 1": [],
+    "Módulo 2": []
+  }
+};
+
+document.getElementById("tipo").addEventListener("change", function() {
+
+  const tipo = this.value;
+  const div = document.getElementById("modulos");
+
+  div.innerHTML = "";
+
+  if (!dados[tipo]) return;
+
+  for (let modulo in dados[tipo]) {
+
+    const titulo = document.createElement("h3");
+    titulo.innerText = modulo;
+    div.appendChild(titulo);
+
+    dados[tipo][modulo].forEach(item => {
+
+      const label = document.createElement("label");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = tipo + "|" + modulo + "|" + item;
+
+      // 🔒 só permite 1 por módulo
+      checkbox.addEventListener("change", function() {
+
+        if (this.checked) {
+
+          const todos = document.querySelectorAll("#modulos input[type='checkbox']");
+
+          let jaExiste = false;
+
+          todos.forEach(cb => {
+            const partes = cb.value.split("|");
+            const moduloCb = partes[1];
+
+            if (moduloCb === modulo && cb !== this && cb.checked) {
+              jaExiste = true;
+            }
+          });
+
+          if (jaExiste) {
+            this.checked = false;
+            alert("Você só pode selecionar uma opção por módulo.");
+          }
+
+        }
+
+      });
+
+      label.appendChild(checkbox);
+      label.append(" " + item);
+
+      div.appendChild(label);
+    });
+  }
+
+});
+
+function enviar() {
+
+  const nome = document.getElementById("nome").value;
+  const cpf = document.getElementById("cpf").value;
+  const marca = document.getElementById("marca").value;
+  const restaurante = document.getElementById("restaurante").value;
+
+  const selecionados = document.querySelectorAll("#modulos input:checked");
+
+  if (selecionados.length === 0) {
+    alert("Selecione pelo menos um módulo");
+    return;
+  }
+
+  const url = "https://script.google.com/macros/s/AKfycbwUqE4mRwqFzIZyH7se4Mr-WuzKYcQTCAOkEUCopD8D9vutEFm_C5PqK8OwGVMxzN0/exec";
+
+  selecionados.forEach(item => {
+
+    const partes = item.value.split("|");
+    const tipo = partes[0];
+    const modulo = partes[1];
+    const resto = partes[2].split(" - ");
+
+    const cidade = resto[0];
+    const datas = resto[1];
+
+    fetch(url, {
+      method: "POST",
+      body: JSON.stringify({
+        nome,
+        cpf,
+        marca,
+        restaurante,
+        tipo,
+        modulo,
+        cidade,
+        datas
+      })
+    });
+
+  });
+
+  alert("Cadastro enviado com sucesso!");
+
+}
+
+</script>
+
+</body>
+</html>
